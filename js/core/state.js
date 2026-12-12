@@ -101,3 +101,4 @@ export const collisionData = {
   strictCollidableSpheres: [],
   poolBounds: null,
 };
+window.state = state;

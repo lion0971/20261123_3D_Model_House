@@ -156,6 +156,7 @@ export function fadeOutBlackCover() {
 
 // ── 葉子飛行與晃動 ──
 const LEAF_FLIGHT_DURATION = 2400;
+const LEAF_START_ROTATE_DEG = 45; // 葉子起始旋轉角度（飛行結束時回到 0）
 let leafFlightRafId = null;
 let leafSwayRafId = null;
 let leafEntryDelayTimeoutId = null;
@@ -198,37 +199,42 @@ function animateLeafFlight(points, duration) {
 
   const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-  function frame(now) {
-    const elapsed = now - start;
-    const rawT = Math.min(elapsed / duration, 1);
-    const t = easeInOutCubic(rawT);
+function frame(now) {
+  const elapsed = now - start;
+  const rawT = Math.min(elapsed / duration, 1);
+  const t = easeInOutCubic(rawT);
 
-    const x = cubicBezier(t, p0x, p1x, p2x, p3x);
-    const y = cubicBezier(t, p0y, p1y, p2y, p3y);
-    leafStage.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  const x = cubicBezier(t, p0x, p1x, p2x, p3x);
+  const y = cubicBezier(t, p0y, p1y, p2y, p3y);
+  leafStage.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
 
-    const scale = SCALE_START + (SCALE_END - SCALE_START) * t;
-    const opacity = rawT < 0.08 ? rawT / 0.08 : 1;
-    tapPromptLeaf.style.transform = `scale(${scale.toFixed(3)})`;
-    tapPromptLeaf.style.opacity = opacity.toFixed(2);
+  const scale = SCALE_START + (SCALE_END - SCALE_START) * t;
+  const opacity = rawT < 0.08 ? rawT / 0.08 : 1;
 
-    if (!rippleTriggered && rawT >= RIPPLE_TRIGGER_RATIO) {
-      rippleTriggered = true;
-      tapPromptRipple.classList.add('rippling');
-    }
+  // 角度從 45 度隨飛行進度漸變到 0 度
+  const rotateDeg = LEAF_START_ROTATE_DEG * (1 - t);
 
-    if (rawT < 1) {
-      leafFlightRafId = requestAnimationFrame(frame);
-    } else {
-      leafStage.style.transform = 'translate(0px, 0px)';
-      tapPromptLeaf.style.opacity = '1';
-      leafFlightRafId = null;
-      startLeafSway(SCALE_END);
-      tapPromptWelcome.style.opacity = '0';
-      tapPromptText.style.opacity = '1';
-      fadeOutBlackCover();
-    }
+  tapPromptLeaf.style.transform =
+    `scale(${scale.toFixed(3)}) rotate(${rotateDeg.toFixed(2)}deg)`;
+  tapPromptLeaf.style.opacity = opacity.toFixed(2);
+
+  if (!rippleTriggered && rawT >= RIPPLE_TRIGGER_RATIO) {
+    rippleTriggered = true;
+    tapPromptRipple.classList.add('rippling');
   }
+
+  if (rawT < 1) {
+    leafFlightRafId = requestAnimationFrame(frame);
+  } else {
+    leafStage.style.transform = 'translate(0px, 0px)';
+    tapPromptLeaf.style.opacity = '1';
+    leafFlightRafId = null;
+    startLeafSway(SCALE_END);
+    tapPromptWelcome.style.opacity = '0';
+    tapPromptText.style.opacity = '1';
+    fadeOutBlackCover();
+  }
+}
   leafFlightRafId = requestAnimationFrame(frame);
 }
 

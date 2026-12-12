@@ -5,7 +5,7 @@ import { scene, renderer } from '../core/renderer.js';
 import { PIPE_MATERIALS } from '../water/pipes.js';
 import { checkCurrentCollision } from '../physics/collision.js';
 import { applyBulbStrength } from '../loop/bulbs.js';
-import { sunLight, sunMesh } from '../loop/sun.js';
+// import { sunLight, sunMesh } from '../loop/sun.js';
 import { daySlider, applyDayNight, sliderWrap } from './slider.js';
 import { setClimatePanelInstantVisible } from './climate.js';
 import { setDashboardAvailable } from './dashboard.js';
